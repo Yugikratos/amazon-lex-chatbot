@@ -25,10 +25,21 @@ const keywordRules = [
   }
 ];
 
+// Match whole words (plus simple inflections) so "hi" does not fire inside "this" or "which".
+function keywordPattern(keyword) {
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`\\b${escaped}(?:s|es|ed|ing)?\\b`);
+}
+
+const compiledRules = keywordRules.map((rule) => ({
+  ...rule,
+  patterns: rule.keywords.map(keywordPattern)
+}));
+
 export function detectIntent(message) {
   const normalizedMessage = message.toLowerCase();
-  const matchedRule = keywordRules.find((rule) =>
-    rule.keywords.some((keyword) => normalizedMessage.includes(keyword))
+  const matchedRule = compiledRules.find((rule) =>
+    rule.patterns.some((pattern) => pattern.test(normalizedMessage))
   );
 
   const intentName = matchedRule?.intentName || INTENTS.FALLBACK;
