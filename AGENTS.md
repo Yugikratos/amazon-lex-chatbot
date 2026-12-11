@@ -13,7 +13,7 @@ This is a local Node.js Express mock chatbot with Socket.IO live-agent handoff.
 - `public/agent.html`, `public/agent.js`, `public/agent.css`: mock agent dashboard.
 - `.env.example`: local configuration example.
 
-There is currently no `tests/` directory.
+Tests live in `test/` and use the built-in `node:test` runner (`npm test`).
 
 ## Build, Test, and Development Commands
 

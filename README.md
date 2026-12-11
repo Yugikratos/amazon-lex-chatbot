@@ -1,12 +1,31 @@
-# Local Mock Lex V2 + Mock Connect Chatbot
+# Local Mock Lex V2 + Connect Chatbot
 
-This is a 100% local Node.js Express project that simulates:
+[![CI](https://github.com/Yugikratos/amazon-lex-chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/Yugikratos/amazon-lex-chatbot/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-- Amazon Lex V2-style chatbot responses
-- Amazon Connect-style routing decisions
-- Live-agent handoff using Socket.IO
+## Why this exists
 
-It does not use OpenAI, Ollama, AWS, Twilio, paid APIs, cloud services, or external runtime services.
+Contact-center bots built on Amazon Lex V2 and Amazon Connect are hard to demo or iterate on without an AWS account, a phone number and a configured contact flow. This project reproduces the shape of that stack fully locally: Lex V2-style intent recognition with slots and `sessionState`, Connect-style routing decisions (`ContinueBot`, `TransferToAgent`, `EndConversation`), and a live-agent handoff to a real-time agent dashboard over Socket.IO. It runs with `npm install && npm run dev`, uses no cloud services or paid APIs, and keeps the response contracts close enough to the real services that the routing logic can be reasoned about and tested before wiring up AWS.
+
+```mermaid
+flowchart LR
+    C["Customer chat<br/>(browser)"] -->|"POST /chat"| S["Express server"]
+    S --> I["Intent detection<br/>keywords + slot extraction<br/>(Lex V2-style response)"]
+    I --> R{"Connect-style routing"}
+    R -->|"ContinueBot"| C
+    R -->|"EndConversation"| E["Self-service complete"]
+    R -->|"TransferToAgent"| Q["Agent queue<br/>(in-memory tasks)"]
+    Q -->|"Socket.IO"| A["Agent dashboard<br/>(browser)"]
+    A <-->|"Socket.IO live messages"| C
+```
+
+## Screenshots
+
+| Customer chat | Agent dashboard |
+|---|---|
+| ![Customer chat](docs/customer-chat.png) | ![Agent dashboard](docs/agent-dashboard.png) |
+
+*Placeholders: screenshots still to be captured.*
 
 ## Features
 
@@ -29,7 +48,9 @@ It does not use OpenAI, Ollama, AWS, Twilio, paid APIs, cloud services, or exter
 Run the app:
 
 ```powershell
-cd D:\amazon-lex-chatbot
+git clone https://github.com/Yugikratos/amazon-lex-chatbot.git
+cd amazon-lex-chatbot
+npm install
 npm run dev
 ```
 
@@ -590,3 +611,15 @@ Make sure the agent clicked `Accept`. Live messages only start after the state b
 ```text
 AGENT_CONNECTED
 ```
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the `node:test` suite in `test/`: intent detection and slot extraction, Lex-style routing decisions and session state, and the live-agent task lifecycle (queue, accept, chat, end). GitHub Actions runs it on every push and pull request.
+
+## License
+
+[MIT](LICENSE)
