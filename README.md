@@ -23,9 +23,7 @@ flowchart LR
 
 | Customer chat | Agent dashboard |
 |---|---|
-| ![Customer chat](docs/customer-chat.png) | ![Agent dashboard](docs/agent-dashboard.png) |
-
-*Placeholders: screenshots still to be captured.*
+| ![Customer chat: the bot asks for an order ID, then resolves the order-status intent](docs/screenshots/customer-chat.png) | ![Agent dashboard: an accepted live chat with a second customer waiting in the queue](docs/screenshots/agent-dashboard.png) |
 
 ## Features
 
